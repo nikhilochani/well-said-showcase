@@ -4,7 +4,7 @@
    "id": "spoken",
    "name": "Spoken",
    "icon": "ti-message-circle",
-   "desc": "Structure, tone and phrasing for meetings, calls and everyday talk.",
+   "desc": "Structure, tone and phrasing for everyday talk.",
    "skills": [
     {
      "id": "think",

@@ -52,6 +52,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 <div class="seg hide" id="feedSeg" role="group" aria-label="Feed content"><button data-f="en" aria-pressed="true">English</button><button data-f="pm" aria-pressed="false">PM</button></div>
 <div class="seg hide" id="ctxSeg" role="group" aria-label="Examples"><button data-x="all">All</button><button data-x="work">Work</button><button data-x="life">Life</button></div>
 <span class="combo" id="combo" aria-live="polite"></span>
+<button class="hlp" id="help" aria-label="What am I looking at?"><i class="ti ti-help-circle" aria-hidden="true"></i></button>
 <span class="streak" id="streak" title="Day streak"><i class="ti ti-flame" aria-hidden="true"></i><span>0</span></span>
 </header>
 
@@ -79,13 +80,26 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .btn:disabled{opacity:.5;cursor:default}
 .note{font-size:13px;color:var(--ink3);margin:8px 0 0}
 .h2{font:500 13.5px var(--sans);color:var(--ink3);margin:0 0 10px}
-.tiles{display:grid;gap:10px}
-.tile{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:15px 16px;border-radius:16px;border:0.5px solid var(--rule);background:var(--paper2)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:150px;padding:16px;border-radius:16px;border:0.5px solid var(--rule);background:var(--paper2)}
 .tile .ic{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--paper);border:0.5px solid var(--rule);color:var(--acc);font-size:22px}
 .tile b{display:block;font:500 18px/1.25 var(--serif)}
 .tile small{display:block;color:var(--ink2);font-size:14px;line-height:1.4;margin-top:2px}
 .tile .soon{font:500 12px var(--sans);color:var(--ink3);border:0.5px solid var(--rule);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
-.tile>i{margin-left:auto;color:var(--ink3)}
+.tile>i{display:none}
+.tile small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile.soonT{opacity:.6}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
+.brand b{font:600 30px/1.1 var(--serif);letter-spacing:-.01em}
+.brand b i{font-style:normal;color:var(--acc)}
+.tag{color:var(--ink2);font-size:15px;margin:0 0 18px}
+.hlp{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:var(--ink2);font-size:20px;flex:none}
+#mic[aria-pressed=true]{color:var(--acc);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.hl{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;align-items:start;margin:0 0 12px}
+.hl i{color:var(--acc);font-size:20px;margin-top:2px}
+.hl b{display:block;color:var(--ink);font:500 15px var(--sans)}
+.hl span{color:var(--ink2);font-size:14.5px;line-height:1.45}
 .err{color:var(--bad);font-size:13px;margin-top:6px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -324,6 +338,7 @@ function go(name,arg,replace){const st=stacks[tab];if(replace)st[st.length-1]={n
 function back(){const st=stacks[tab];if(st.length>1)st.pop();render()}
 function setTab(t){if(t===tab&&stacks[t].length>1)stacks[t]=stacks[t].slice(0,1);tab=t;render()}
 $("#back").onclick=back;
+$("#help").onclick=openHelp;
 $$("#ctxSeg button").forEach(b=>b.onclick=()=>{S.state.ctx=b.dataset.x;save("state");const v=cur();if(v.name==="lesson"){v.arg={l:v.arg.l,i:visCards(v.arg.l)[0]};render()}});
 $$("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 let io=null;
@@ -356,18 +371,19 @@ function vHome(){
  if(last&&seenN(last.l)===L[last.l].cards.length&&last.i===L[last.l].cards.length-1){const sk=skillOf(L[last.l].skill),nx=sk.s.lessons[sk.s.lessons.indexOf(last.l)+1];if(nx)last={l:nx,i:0}}
  const cl=last?last.l:(L.str1?"str1":"no1"),ci=last?last.i:0,cn=seenN(cl),ct=L[cl].cards.length;
  $("#view").innerHTML=`<div class="wrap">
+ <div class="brand"><b>Well Said<i>!</i></b></div><p class="tag">Clear, confident English, one swipe at a time.</p>
  <div class="hello"><span class="glyph" aria-hidden="true">“</span><h1>${greet}</h1></div>
  <button class="cont" id="cont"><small>${last?"Continue":"Start here"}</small><b>${esc(L[cl].name)}</b><span class="row2"><span>${cn}/${ct}</span><span class="bar"><i style="width:${cn/ct*100}%"></i></span></span></button>
  <div class="box"><label for="pIn">Heard a great phrase today?</label>
   <div class="row"><input class="in" id="pIn" placeholder="Let's take this offline" autocomplete="off" maxlength="300">
-  <button class="ib ${caps.dict?"":"hide"}" id="mic" aria-pressed="false" aria-label="Dictate"><i class="ti ti-microphone" aria-hidden="true"></i></button>
+  <button class="ib ${(caps.dict||SR)?"":"hide"}" id="mic" aria-pressed="false" aria-label="Dictate"><i class="ti ti-microphone" aria-hidden="true"></i></button>
   <button class="ib ${caps.img?"":"hide"}" id="att" aria-label="Add a screenshot"><i class="ti ti-photo" aria-hidden="true"></i></button>
   <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hide"></div>
   <div id="ctxW" class="${capCtx?"":"hide"}" style="margin-top:8px"><input class="in" id="cIn" placeholder="Where did you hear it? (optional)" autocomplete="off" maxlength="300"></div>
   <div class="row" style="justify-content:space-between;margin-top:8px"><button class="lnk ${capCtx?"hide":""}" id="addCtx"><i class="ti ti-plus" aria-hidden="true"></i>Add context</button><span></span><button class="btn pri" id="pSave">Save</button></div>
   <p class="note" id="pMsg">Leave out names, clients and confidential details.</p></div>
  <p class="h2">Explore</p>
- <div class="tiles">${visibleCats().map(c=>`<button class="tile" data-c="${c.id}">${c.skills.length?ring(Math.round(c.skills.reduce((a,s)=>a+skillPct(s),0)/c.skills.length),42,`<i class="ti ${c.icon}" style="font-size:18px;color:var(--acc)" aria-hidden="true"></i>`):`<span class="ic"><i class="ti ${c.icon}" aria-hidden="true"></i></span>`}<span><b>${esc(c.name)}${c.skills.length?"":'<span class="soon">Soon</span>'}</b><small>${esc(c.desc)}</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>`).join("")}</div>
+ <div class="tiles">${visibleCats().map(c=>`<button class="tile ${c.skills.length?"":"soonT"}" data-c="${c.id}" ${c.skills.length?"":"disabled"}>${c.skills.length?ring(Math.round(c.skills.reduce((a,s)=>a+skillPct(s),0)/c.skills.length),42,`<i class="ti ${c.icon}" style="font-size:18px;color:var(--acc)" aria-hidden="true"></i>`):`<span class="ic"><i class="ti ${c.icon}" aria-hidden="true"></i></span>`}<span><b>${esc(c.name)}${c.skills.length?"":'<span class="soon">Soon</span>'}</b><small>${esc(c.desc)}</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>`).join("")}</div>
  </div>`;
  fillRings($("#view"));
  $("#cont").onclick=()=>go("lesson",{l:cl,i:ci>=ct?0:ci});
@@ -379,9 +395,17 @@ function vHome(){
  $("#mic").onclick=()=>toggleDict();
  $("#att").onclick=()=>$("#file").click();
  $("#file").onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)fromShot(f,msg)};
+ try{if(!localStorage.getItem("ws_help1")){localStorage.setItem("ws_help1","1");setTimeout(()=>{if(cur().name==="home"&&!sheetOpen)openHelp()},700)}}catch(e){}
 }
-let dictOn=false,dictWired=false;
-function toggleDict(){const d=caps.dict;if(!d)return;if(dictOn){d.stop().catch(()=>{});return}d.start().catch(e=>{dictOn=false;if(e&&e.code==="not_granted"){const m=$("#mic");if(m)m.remove()}})}
+let dictOn=false,dictWired=false,srI=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+function toggleSR(){const m=$("#mic");if(srI){srI.stop();return}
+ try{srI=new SR();srI.lang="en-US";srI.interimResults=false;srI.maxAlternatives=1;
+  srI.onresult=e=>{const tx=[...e.results].map(r=>r[0].transcript).join(" ").trim();const i=$("#pIn");if(i&&tx)i.value=(i.value?i.value.trimEnd()+" ":"")+tx};
+  srI.onend=()=>{srI=null;const mm=$("#mic");if(mm)mm.setAttribute("aria-pressed","false")};
+  srI.onerror=e=>{const p=$("#pMsg");if(p&&e.error==="not-allowed")p.textContent="Allow microphone access to dictate a phrase."};
+  srI.start();if(m)m.setAttribute("aria-pressed","true")}catch(e){srI=null}}
+function toggleDict(){const d=caps.dict;if(!d){if(SR)toggleSR();return}if(dictOn){d.stop().catch(()=>{});return}d.start().catch(e=>{dictOn=false;if(e&&e.code==="not_granted"){const m=$("#mic");if(m)m.remove()}})}
 function wireDictation(){if(dictWired||!caps.dict)return;dictWired=true;caps.dict.onFinal(({text})=>{const i=$("#pIn");if(i)i.value=(i.value?i.value.trimEnd()+" ":"")+text});caps.dict.onState(({state})=>{dictOn=state==="listening";const m=$("#mic");if(m)m.setAttribute("aria-pressed",dictOn)})}
 async function fromShot(file,msg){
  if(!caps.sample||!caps.img)return;
@@ -491,6 +515,19 @@ function openWhy(q,ok){
 function openMine(l){
  lastFocus=document.activeElement;const xs=MINE[l]||[];
  $("#sheetIn").innerHTML=`<div class="grab" aria-hidden="true"></div><p class="lbl" id="shT">From your messages · only you see this</p><p style="margin-bottom:12px">Real moments from your chats, with names and details removed.</p>${xs.map(x=>`<div class="cv mid" style="margin:0 0 8px"><span class="strike" style="color:var(--ink3)">${esc(x.said)}</span><p style="margin:6px 0 0;color:var(--ink)">${esc(x.better)}</p><small style="margin:6px 0 0;color:var(--acc);opacity:1">${esc(x.phrase)}${x.note?" · "+esc(x.note):""}</small></div>`).join("")}<div style="text-align:right;margin-top:8px"><button class="btn pri" id="shX">Done</button></div>`;
+ $("#sheet").classList.remove("hide");sheetOpen=true;$("#shX").onclick=closeSheet;$("#shX").focus();
+}
+const HELP={
+ home:["Home",[["ti-player-play","Continue","Picks up where you left off, or starts you on the first lesson."],["ti-microphone","Heard a great phrase today?","Type or dictate a phrase you liked. It's saved to your Vault so you can reuse it."],["ti-layout-grid","Explore","Each tile is a category. The ring around the icon fills as you master its skills."],["ti-flame","Flame","Your day streak: days in a row you've practiced."],["ti-bolt","N in a row","Appears when you answer questions correctly back to back."]]],
+ cat:["Category",[["ti-circle-dashed","Rings","How far you are in each skill: examples read plus your best test score."],["ti-list","Lessons","Each lesson has 10 short examples and an optional 4-question test."],["ti-circle-check","Mastered","A lesson is mastered when you've read every example and scored 3 or more in Test me."]]],
+ lesson:["Lesson cards",[["ti-hash","Number and dots","Where you are in the lesson. Swipe up for the next card."],["ti-adjustments","All / Work / Life","Show workplace examples, everyday ones, or both."],["ti-message","Say","What to say in this situation."],["ti-users","For a group","Switches to a version for speaking or writing to several people."],["ti-bulb","Bulb line","Why the phrase works, in one line."],["ti-arrows-diff","Compare versions","Shows weaker versions people often use, each labeled with its one flaw."],["ti-volume","Listen and save","Hear the phrase read aloud, or save the card to your Vault."]]],
+ test:["Test me",[["ti-list-check","Options","All three look plausible; only one is best. Pick one to see the answer."],["ti-palette","Colors","Teal is right. Red is wrong, and the right answer then shows in teal."],["ti-bulb","See why","Explains the right answer and names the mistake behind each wrong one."],["ti-trophy","Score","3 or more out of 4 counts toward mastering the lesson."]]],
+ feed:["Feed",[["ti-arrows-shuffle","Feed","Every example in random order. Swipe up to keep going."],["ti-list-check","Quick checks","After every 5 cards, 2 questions on what you just saw."],["ti-bolt","Streaks","Correct answers in a row build your streak."]]],
+ vault:["Vault",[["ti-quote","Phrases","Phrases you saved from Home."],["ti-bookmark","Saved cards","Lesson cards you bookmarked to revisit."]]],
+ me:["Me",[["ti-chart-bar","Stats","Accuracy, your best run of correct answers, lessons mastered and examples read."],["ti-calendar","Activity","Bars show this week; squares show the last 30 days. Brighter means more practice."],["ti-target-arrow","Focus next","Lessons where your accuracy is lowest, so you know what to revisit."]]]};
+function openHelp(){
+ lastFocus=document.activeElement;const v=cur().name,h=HELP[v]||HELP.home;
+ $("#sheetIn").innerHTML=`<div class="grab" aria-hidden="true"></div><p class="lbl" id="shT">${esc(h[0])} · what you're looking at</p>${h[1].map(x=>`<div class="hl"><i class="ti ${x[0]}" aria-hidden="true"></i><div><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div></div>`).join("")}<div style="text-align:right;margin-top:8px"><button class="btn pri" id="shX">Got it</button></div>`;
  $("#sheet").classList.remove("hide");sheetOpen=true;$("#shX").onclick=closeSheet;$("#shX").focus();
 }
 function closeSheet(){if(!sheetOpen)return;sheetOpen=false;$("#sheet").classList.add("hide");if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}

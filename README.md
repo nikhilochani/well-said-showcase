@@ -24,6 +24,8 @@ Non-native professionals are usually understood, but small things undercut them:
 | **Work / Life** | Each lesson has workplace and everyday examples. |
 | **Test me** | 156 questions. All options look plausible; only one is right. "See why" explains every wrong option and names the common mistake behind it. |
 | **Feed** | All examples in one swipeable stream, with a two-question check after every five cards: built to replace a scrolling habit with a learning one. |
+| **Phrase capture** | Heard a great phrase? Type or dictate it on the Home screen and it's saved to your Vault. |
+| **Built-in guide** | A help button on every screen explains what each element means; it opens automatically on the first visit. |
 | **Progress** | Answer streaks, skill rings, lesson mastery, accuracy by skill, a 30-day activity view and a "Focus next" list. |
 
 **What it covers**
@@ -60,6 +62,7 @@ The reviewers fixed about one in four questions before release. The most common 
 | v0.3.1 | Dec 7 | Harder, fairer questions: new quality bar across all lessons, per-option explanations |
 | v0.3.2 | Dec 7 | Transitions skill (4 lessons) |
 | v0.3.3 | Dec 9 | Privacy hardening: personal data kept out of the page |
+| v0.3.4 | Dec 9 | App name and tagline, tile layout for categories, voice input for saving phrases, a "what am I looking at?" guide on every screen |
 
 **Next:** writing practice with feedback, which also makes it possible to measure improvement over time; an "Ask Claude" helper on every card; iPhone sync.
 
