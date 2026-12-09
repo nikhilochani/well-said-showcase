@@ -92,7 +92,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
 .brand b{font:600 30px/1.1 var(--serif);letter-spacing:-.01em}
 .brand b i{font-style:normal;color:var(--acc)}
-.tag{color:var(--ink2);font-size:15px;margin:0 0 18px}
+.tag{color:var(--ink2);font-size:15px;margin:0 0 18px;text-wrap:balance}
 .hlp{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:var(--ink2);font-size:20px;flex:none}
 #mic[aria-pressed=true]{color:var(--acc);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{transform:scale(1.15)}}
@@ -371,7 +371,7 @@ function vHome(){
  if(last&&seenN(last.l)===L[last.l].cards.length&&last.i===L[last.l].cards.length-1){const sk=skillOf(L[last.l].skill),nx=sk.s.lessons[sk.s.lessons.indexOf(last.l)+1];if(nx)last={l:nx,i:0}}
  const cl=last?last.l:(L.str1?"str1":"no1"),ci=last?last.i:0,cn=seenN(cl),ct=L[cl].cards.length;
  $("#view").innerHTML=`<div class="wrap">
- <div class="brand"><b>Well Said<i>!</i></b></div><p class="tag">Clear, confident English, one swipe at a time.</p>
+ <div class="brand"><b>Well Said<i>!</i></b></div><p class="tag">Become a better communicator, one swipe at a time.</p>
  <div class="hello"><span class="glyph" aria-hidden="true">“</span><h1>${greet}</h1></div>
  <button class="cont" id="cont"><small>${last?"Continue":"Start here"}</small><b>${esc(L[cl].name)}</b><span class="row2"><span>${cn}/${ct}</span><span class="bar"><i style="width:${cn/ct*100}%"></i></span></span></button>
  <div class="box"><label for="pIn">Heard a great phrase today?</label>
